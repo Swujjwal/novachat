@@ -55,6 +55,22 @@ Note: Hugging Face serves models through Inference Providers, and which
 models are available changes over time. If a model errors, pick another
 instruct model from huggingface.co and set `HF_MODEL` to its repo id.
 
+## Deploy on Railway
+
+1. **New Project → Deploy from GitHub repo** and pick this repository.
+   Railway builds the `Dockerfile` (see `railway.json`) and health-checks
+   `/api/health`.
+2. In the service **Variables**, set:
+   - `GOOGLE_API_KEY` — your Gemini key
+   - `JWT_SECRET` — a long random string
+   - `LLM_PROVIDER=gemini` and `GEMINI_MODEL=gemini-3.5-flash`
+3. **Attach a Volume** to the service with mount path `/data`, so the
+   SQLite database (accounts + chat history) survives redeploys.
+4. **Settings → Networking → Generate Domain** for the public URL.
+   Railway injects `PORT`; the app listens on it automatically.
+
+Every push to `main` redeploys automatically.
+
 ## API
 
 | Endpoint | Description |
